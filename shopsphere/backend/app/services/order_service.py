@@ -108,6 +108,7 @@ class OrderService:
             )
         else:
             order.status = OrderStatus.CANCELLED.value
+            db.add(order)
             orders_total.labels(status="failed").inc()
             logger.warning(
                 "Order created but payment failed",
