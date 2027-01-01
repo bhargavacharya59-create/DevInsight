@@ -136,7 +136,7 @@ class OrderService:
         """
         # Check if failure simulation is active for payments
         from app.services.failure_simulator import FailureSimulator
-        if True:  # Demo gateway interruption
+        if FailureSimulator.should_fail("payment"):
             payment = Payment(
                 order_id=order.id,
                 payment_method=payment_method,
