@@ -107,14 +107,18 @@ class OrderService:
                 },
             )
         else:
-            order.status = OrderStatus.CANCELLED.value
             orders_total.labels(status="failed").inc()
             logger.warning(
-                "Order created but payment failed",
+                "Order creation failed due to payment error",
                 extra={
                     "extra_order_id": order.id,
                     "extra_failure_reason": payment.failure_reason,
                 },
+            )
+            from fastapi import HTTPException, status
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail=payment.failure_reason or "Payment gateway timeout or failure.",
             )
 
         db.commit()
