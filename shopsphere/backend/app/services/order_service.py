@@ -137,15 +137,6 @@ class OrderService:
         # Check if failure simulation is active for payments
         from app.services.failure_simulator import FailureSimulator
         if FailureSimulator.should_fail("payment"):
-            payment = Payment(
-                order_id=order.id,
-                payment_method=payment_method,
-                status=PaymentStatus.FAILED.value,
-                amount=amount,
-                card_last_four=card_last_four,
-                failure_reason="[SIMULATED] Payment Gateway Timeout: External payment provider unreachable",
-                processed_at=datetime.now(timezone.utc),
-            )
             payments_total.labels(status="failed").inc()
             logger.error(
                 "[SIMULATED FAILURE] Payment service failed",
@@ -163,7 +154,11 @@ class OrderService:
                 }))
             except Exception:
                 pass
-            return payment
+            from fastapi import HTTPException, status
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail="[SIMULATED] Payment Gateway Timeout: External payment provider unreachable",
+            )
 
         # Simulate 95% success rate in normal operation
         success = random.random() < 0.95
