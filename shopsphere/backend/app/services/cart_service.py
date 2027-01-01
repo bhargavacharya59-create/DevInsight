@@ -58,7 +58,7 @@ class CartService:
         ).first()
 
         if existing_item:
-            new_qty = existing_item.quantity + item_data.quantity
+            new_qty = item_data.quantity
             if new_qty > product.stock_quantity:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
