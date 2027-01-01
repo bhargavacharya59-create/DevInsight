@@ -152,15 +152,15 @@ class OrderService:
                 extra={"extra_order_id": order.id, "extra_scenario": "payment_failure"},
             )
             try:
-                import asyncio
                 from app.monitoring.devinsight import forward_error_event
-                asyncio.create_task(forward_error_event({
+                # Synchronously forward error event to avoid accumulating unawaited tasks in memory
+                forward_error_event({
                     "service": "payment-service",
                     "error_type": "PaymentGatewayTimeout",
                     "message": "Payment processing failed: 504 Gateway Timeout from external payment provider",
                     "path": "/api/orders",
                     "status_code": 504,
-                }))
+                })
             except Exception:
                 pass
             return payment
